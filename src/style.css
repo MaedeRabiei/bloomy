@@ -1,0 +1,91 @@
+@import 'tailwindcss';
+@import 'font.module.css';
+@theme {
+  --font-Estedad-Bold: 'Estedad-Bold';
+  --font-Estedad-ExtraBold: 'Estedad-ExtraBold';
+  --font-Estedad-ExtraLight: 'Estedad-ExtraLight';
+  --font-Estedad-Light: 'Estedad-Light';
+  --font-Estedad-Medium: 'Estedad-Medium';
+  --font-Estedad-Regular: 'Estedad-Regular';
+  --font-Estedad-SemiBold: 'Estedad-SemiBold';
+  --font-Estedad-Thin: 'Estedad-Thin';
+}
+
+@theme {
+  --color-deep-navy: #0b2545;
+  --color-cobalt: #1d4e89;
+  --color-dusty-blue: #8da9c4;
+  --color-ice-blue: #cfe3f3;
+  --color-frost: #f4f8fb;
+  --color-lavender: #d2b3db;
+  --color-midnight: #0b1957;
+  --color-red: #ae021a;
+  --color-dblue: #112771;
+  --color-blue: #1f7fc9;
+  --color-lblue: #5abcf3;
+}
+
+.main-blur {
+  @apply border border-white/40 bg-white/20 shadow-[0_8px_30px_rgba(70,100,170,0.10)] backdrop-saturate-150 backdrop-blur-3xl rounded-2xl;
+}
+
+body {
+  min-height: 100vh;
+  margin: 0;
+
+  background:
+    radial-gradient(
+      ellipse at top left,
+      rgba(150, 215, 245, 0.9),
+      transparent 55%
+    ),
+    radial-gradient(
+      ellipse at right center,
+      rgba(185, 230, 245, 0.8),
+      transparent 55%
+    ),
+    radial-gradient(
+      ellipse at bottom left,
+      rgba(170, 225, 240, 0.7),
+      transparent 50%
+    ),
+    radial-gradient(
+      ellipse at top right,
+      rgba(225, 245, 250, 0.8),
+      transparent 45%
+    ),
+    #fafdff;
+
+  font-family: Estedad-Regular;
+}
+
+/* ===== آیتم‌های منوی aside / dock ===== */
+.nav-item {
+  @apply flex flex-1 flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-[10px] text-deep-navy transition
+    md:flex-none md:flex-row md:justify-start md:gap-3 md:px-4 md:py-3 md:text-sm;
+}
+.nav-item svg {
+  @apply h-5 w-5 shrink-0 text-cobalt md:h-5 md:w-5;
+}
+.nav-item:hover {
+  @apply bg-white/40;
+}
+.nav-item.active {
+  @apply bg-cobalt text-white shadow-md;
+}
+.nav-item.active svg {
+  @apply text-white;
+}
+.nav-badge {
+  @apply ms-auto rounded-md bg-ice-blue px-1.5 py-0.5 text-[10px] font-normal text-cobalt;
+}
+.nav-item.active .nav-badge {
+  @apply bg-white/25 text-white;
+}
+
+/* صفحه‌هایی که فقط یک ویجت دارند: وسط و تمام‌عرض */
+.solo > [data-col] {
+  width: 100%;
+  max-width: 56rem;
+  margin-inline: auto;
+}
