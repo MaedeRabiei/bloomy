@@ -3,10 +3,10 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>همراه — bloomy</title>
+    <title>bloomy</title>
   </head>
   <body class="group">
-    <!-- آیکون‌ها (sprite) -->
+
     <svg class="absolute size-0" aria-hidden="true">
       <symbol id="i-home" viewBox="0 0 24 24"><path d="m3 11 9-8 9 8M5 10v10h14V10M10 20v-6h4v6" /></symbol>
       <symbol id="i-cal" viewBox="0 0 24 24"><path d="M3 7a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v11a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3ZM8 2v4M16 2v4M3 10h18" /></symbol>
@@ -23,7 +23,7 @@
       <symbol id="i-up" viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8M15 7h6v6" /></symbol>
     </svg>
 
-    <!-- قالب‌های ردیف‌ها (JS فقط پرشان می‌کند) -->
+ 
     <template id="tpl-task">
       <div class="row">
         <button class="chk" data-act="tog" aria-label="تغییر وضعیت"><svg><use href="#i-check" /></svg></button>
@@ -63,7 +63,7 @@
     </template>
 
     <div class="mx-auto flex max-w-400 gap-6 p-3 pb-24 md:p-6 md:pb-6">
-      <!-- ===== ASIDE (دسکتاپ و تبلت) / DOCK (موبایل) ===== -->
+   
       <aside
         class="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 md:sticky md:top-6 md:bottom-auto md:inset-x-auto md:z-30 md:h-[calc(100vh-3rem)] md:w-52 md:shrink-0 md:self-start lg:w-64"
       >
@@ -79,9 +79,9 @@
         </div>
       </aside>
 
-      <!-- ===== محتوای اصلی ===== -->
+      
       <main class="flex min-w-0 flex-1 flex-col gap-4 md:gap-6">
-        <!-- data-pages: این بخش در کدام صفحه‌ها دیده شود -->
+     
         <header class="main-blur sticky top-2 z-30 p-3 md:top-6 md:p-4" data-pages="overview">
           <div class="flex items-center justify-between gap-3">
             <div class="min-w-0 space-y-1">
@@ -110,9 +110,9 @@
         </div>
 
         <div class="flex flex-col gap-4 md:gap-6 lg:flex-row lg:items-start">
-          <!-- ستون راست -->
+
           <div id="c1" class="col-main">
-            <!-- کارها: نمای کلی / کارهای من / تقویم (کارهای روز انتخاب‌شده) -->
+        
             <section class="main-blur p-3.5 md:p-5" data-pages="overview tasks calendar">
               <div class="hd">
                 <span><svg><use href="#i-check" /></svg><span id="tTitle"></span></span>
@@ -154,7 +154,7 @@
               </div>
             </section>
 
-            <!-- اهداف -->
+      
             <section class="main-blur p-3.5 md:p-5" data-pages="goals">
               <div class="hd">
                 <button class="lnk" data-act="gadd">هدف جدید <svg><use href="#i-plus" /></svg></button>
@@ -165,9 +165,9 @@
             </section>
           </div>
 
-          <!-- ستون چپ -->
+         
           <div id="c2" class="col-side">
-            <!-- تقویم -->
+        
             <section class="main-blur p-3.5 md:p-5" data-pages="overview calendar">
               <div class="hd">
                 <span><svg><use href="#i-cal" /></svg><span class="text-blue">تقویم من</span></span>
@@ -187,7 +187,7 @@
               </div>
             </section>
 
-            <!-- یادداشت سریع -->
+         
             <section class="main-blur p-3.5 md:p-5" data-pages="overview">
               <div class="hd"><span><svg><use href="#i-book" /></svg>چند خط برای خودت</span></div>
               <textarea id="jq" rows="4" placeholder="اینجا بنویس..." class="area"></textarea>
@@ -196,7 +196,6 @@
               </div>
             </section>
 
-            <!-- دفتر خاطره‌ها -->
             <section class="main-blur p-3.5 md:p-5" data-pages="journal">
               <div class="hd"><span><svg><use href="#i-book" /></svg>دفتر خاطره‌های من</span></div>
               <div id="el"></div>
@@ -206,7 +205,7 @@
       </main>
     </div>
 
-    <!-- ===== مودال‌ها ===== -->
+
     <div id="nameModal" class="modal">
       <form id="nameForm" class="mbox">
         <div class="flex items-center justify-between"><h3>خوش آمدی</h3>

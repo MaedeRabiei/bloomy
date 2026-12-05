@@ -1,5 +1,5 @@
+import './style.css';
 'use strict';
-
 /* ---------- ابزارها ---------- */
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];
