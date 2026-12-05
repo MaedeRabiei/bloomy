@@ -25,67 +25,283 @@
   --color-lblue: #5abcf3;
 }
 
-.main-blur {
-  @apply border border-white/40 bg-white/20 shadow-[0_8px_30px_rgba(70,100,170,0.10)] backdrop-saturate-150 backdrop-blur-3xl rounded-2xl;
+@layer base {
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+  svg {
+    width: 1.25rem;
+    height: 1.25rem;
+    flex-shrink: 0;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
 }
 
 body {
   min-height: 100vh;
   margin: 0;
-
+  color: var(--color-deep-navy);
+  font-size: 12px;
   background:
     radial-gradient(
       ellipse at top left,
-      rgba(150, 215, 245, 0.9),
+      rgba(116, 188, 247, 0.9),
       transparent 55%
     ),
     radial-gradient(
       ellipse at right center,
-      rgba(185, 230, 245, 0.8),
+      rgba(118, 221, 255, 0.8),
       transparent 55%
     ),
     radial-gradient(
       ellipse at bottom left,
-      rgba(170, 225, 240, 0.7),
+      rgba(134, 217, 255, 0.945),
       transparent 50%
     ),
     radial-gradient(
       ellipse at top right,
-      rgba(225, 245, 250, 0.8),
+      rgb(139, 169, 252),
       transparent 45%
     ),
-    #fafdff;
-
-  font-family: Estedad-Regular;
+    #edf5fa;
+  background-attachment: fixed;
+  font-family: Estedad-Regular, Vazirmatn, Tahoma, sans-serif;
+  -webkit-text-size-adjust: 100%;
+}
+@media (min-width: 768px) {
+  body {
+    font-size: 13px;
+  }
 }
 
-/* ===== آیتم‌های منوی aside / dock ===== */
-.nav-item {
-  @apply flex flex-1 flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-[10px] text-deep-navy transition
-    md:flex-none md:flex-row md:justify-start md:gap-3 md:px-4 md:py-3 md:text-sm;
-}
-.nav-item svg {
-  @apply h-5 w-5 shrink-0 text-cobalt md:h-5 md:w-5;
-}
-.nav-item:hover {
-  @apply bg-white/40;
-}
-.nav-item.active {
-  @apply bg-cobalt text-white shadow-md;
-}
-.nav-item.active svg {
-  @apply text-white;
-}
-.nav-badge {
-  @apply ms-auto rounded-md bg-ice-blue px-1.5 py-0.5 text-[10px] font-normal text-cobalt;
-}
-.nav-item.active .nav-badge {
-  @apply bg-white/25 text-white;
-}
+/* کامپوننت‌ها داخل layer هستند تا کلاس‌های Tailwind داخل HTML (مثل py-3 یا text-xs) بتوانند آن‌ها را override کنند */
+@layer components {
+  /* ===== کارت شیشه‌ای ===== */
+  .main-blur {
+    @apply border border-white/40 bg-white/70 shadow-[0_8px_30px_rgba(70,100,170,0.10)] backdrop-saturate-150 backdrop-blur-3xl rounded-2xl;
+  }
+  .hd {
+    @apply mb-3 flex items-center justify-between gap-2 text-[13px] md:mb-4 md:gap-3 md:text-sm;
+  }
+  .hd > span {
+    @apply flex min-w-0 items-center gap-2 font-semibold;
+  }
+  .hd > span > svg {
+    @apply text-cobalt;
+  }
+  .hint {
+    @apply mb-3 text-[10px] text-blue md:text-[11px];
+  }
 
-/* صفحه‌هایی که فقط یک ویجت دارند: وسط و تمام‌عرض */
-.solo > [data-col] {
-  width: 100%;
-  max-width: 56rem;
-  margin-inline: auto;
+  /* ===== ستون‌های صفحه (زیر lg روی هم، از lg کنار هم) ===== */
+  .col-main {
+    @apply flex w-full min-w-0 flex-col gap-4 md:gap-6 lg:flex-[1.5];
+  }
+  .col-side {
+    @apply flex w-full min-w-0 flex-col gap-4 md:gap-6 lg:flex-1;
+  }
+  body[data-page='calendar'] .col-main {
+    @apply lg:flex-1;
+  }
+  body[data-page='calendar'] .col-side {
+    @apply order-first lg:flex-[1.6];
+  }
+  body[data-page='journal'] .col-main {
+    @apply lg:flex-[1.6];
+  }
+  body.solo .col-main {
+    @apply mx-auto max-w-4xl;
+  }
+
+  /* ===== منوی aside / dock ===== */
+  .nav-item {
+    @apply flex flex-1 flex-col items-center justify-center gap-0.5 rounded-xl px-0.5 py-1.5 text-center text-[9px] leading-4 text-deep-navy transition
+      md:flex-none md:flex-row md:justify-start md:gap-3 md:px-4 md:py-3 md:text-start md:text-[13px] lg:text-sm;
+  }
+  .nav-item svg {
+    @apply h-5 w-5 shrink-0 text-cobalt;
+  }
+  .nav-item:hover {
+    @apply bg-white/40;
+  }
+  .nav-item.active {
+    @apply bg-cobalt text-white shadow-md;
+  }
+  .nav-item.active svg {
+    @apply text-white;
+  }
+  .nav-badge {
+    @apply ms-auto hidden rounded-md bg-ice-blue px-1.5 py-0.5 text-[10px] font-normal text-cobalt md:inline;
+  }
+  .nav-item.active .nav-badge {
+    @apply bg-white/25 text-white;
+  }
+
+  /* ===== دکمه‌ها و فرم ===== */
+  .btn {
+    @apply inline-flex items-center justify-center gap-1.5 rounded-xl bg-cobalt px-3 py-2 text-[11px] text-white transition hover:bg-deep-navy md:px-4 md:py-2.5 md:text-xs;
+  }
+  .btn svg {
+    @apply h-4 w-4;
+  }
+  .btn-soft {
+    @apply mt-4 flex w-full items-center justify-center gap-1.5 rounded-xl bg-dusty-blue/30 py-2.5 text-[11px] transition hover:bg-dusty-blue/50 md:py-3 md:text-xs;
+  }
+  .btn-soft svg {
+    @apply h-4 w-4;
+  }
+  .lnk {
+    @apply flex items-center gap-1.5 text-[11px] text-blue md:text-xs;
+  }
+  .lnk svg {
+    @apply h-4 w-4;
+  }
+  .ic {
+    @apply grid place-items-center text-cobalt hover:text-red;
+  }
+  .ic svg {
+    @apply h-4 w-4 md:h-[18px] md:w-[18px];
+  }
+  .chip {
+    @apply rounded-xl bg-dusty-blue/30 px-2.5 py-1.5 text-[10px] md:px-3.5 md:py-2 md:text-[11px];
+  }
+  .chip.on {
+    @apply bg-cobalt text-white;
+  }
+  /* روی موبایل ورودی‌ها ۱۶px هستند تا iOS هنگام فوکوس زوم نکند */
+  .field {
+    @apply w-full rounded-xl border border-dusty-blue bg-white/70 px-3 py-2.5 text-base outline-none focus:ring-2 focus:ring-dusty-blue md:px-4 md:py-3 md:text-sm;
+  }
+  .lbl {
+    @apply mb-1.5 mt-3 block text-[11px] md:mt-4 md:text-xs;
+  }
+  .area {
+    @apply w-full resize-y rounded-2xl bg-white/35 p-3 text-base leading-7 outline-none md:p-4 md:text-[13px] md:leading-8;
+  }
+
+  /* ===== مودال ===== */
+  .modal {
+    @apply fixed inset-0 z-50 hidden items-center justify-center bg-deep-navy/25 p-3 backdrop-blur-sm md:p-4;
+  }
+  .modal.show {
+    @apply flex;
+  }
+  .mbox {
+    @apply max-h-[92vh] w-full max-w-md overflow-y-auto rounded-3xl border border-white/60 bg-frost/95 p-5 shadow-2xl md:p-6;
+  }
+  .mbox h3 {
+    @apply text-sm font-semibold md:text-base;
+  }
+
+  /* ===== کارها / عادت‌ها / اهداف / روزنوشت ===== */
+  .row {
+    @apply flex items-center gap-2.5 border-b border-dusty-blue/40 px-0.5 py-3 last:border-0 md:gap-3 md:px-1 md:py-3.5;
+  }
+  .chk {
+    @apply grid h-5 w-5 shrink-0 place-items-center rounded-md border border-dusty-blue bg-white/60 text-white;
+  }
+  .chk svg {
+    @apply hidden h-3.5 w-3.5;
+  }
+  .chk.on {
+    @apply border-cobalt bg-cobalt;
+  }
+  .chk.on svg {
+    @apply block;
+  }
+  .chk.big {
+    @apply h-8 w-8 rounded-xl md:h-9 md:w-9;
+  }
+  .chk.big svg {
+    @apply h-4 w-4 md:h-[18px] md:w-[18px];
+  }
+  .tag {
+    @apply rounded-md bg-ice-blue px-1.5 py-0.5 text-[9px] text-cobalt md:px-2 md:py-1 md:text-[10px];
+  }
+  .tag.high {
+    @apply bg-dusty-blue/40 font-semibold text-deep-navy;
+  }
+  .tag.low {
+    @apply bg-slate-200 text-slate-600;
+  }
+  .dn {
+    @apply text-slate-500 line-through;
+  }
+  .empty {
+    @apply py-5 text-center text-[11px] text-slate-500 md:py-6 md:text-xs;
+  }
+
+  .hrow {
+    @apply mb-2 flex items-center gap-2.5 rounded-xl bg-white/30 p-2.5 transition hover:bg-white/45 md:gap-3 md:p-3;
+  }
+  .ico {
+    @apply grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-ice-blue text-blue md:h-9 md:w-9;
+  }
+  .cir {
+    @apply grid h-6 w-6 shrink-0 place-items-center rounded-full border border-blue text-white;
+  }
+  .cir svg {
+    @apply hidden h-3.5 w-3.5;
+  }
+  .cir.on {
+    @apply bg-blue;
+  }
+  .cir.on svg {
+    @apply block;
+  }
+
+  /* جدول هفتگی: روی موبایل فشرده‌تر و قابل اسکرول افقی */
+  .wk {
+    @apply grid min-w-[440px] grid-cols-[96px_repeat(7,minmax(36px,1fr))] items-center gap-1.5 text-center text-[9px]
+      md:min-w-[620px] md:grid-cols-[150px_repeat(7,minmax(54px,1fr))] md:gap-2.5 md:text-[11px];
+  }
+  .wk small {
+    @apply block text-[8px] text-slate-500 md:text-[10px];
+  }
+  .wl {
+    @apply text-start;
+  }
+  .wc {
+    @apply h-7 rounded-lg bg-dusty-blue/30 text-slate-500 md:h-8 md:rounded-xl;
+  }
+  .wc.on {
+    @apply bg-blue text-white;
+  }
+
+  .goal {
+    @apply mb-2 flex items-center gap-2.5 rounded-2xl bg-dusty-blue/25 p-3 md:gap-3 md:p-3.5;
+  }
+  .ent {
+    @apply mb-2 flex items-start gap-2 rounded-xl bg-dusty-blue/25 px-3 py-2.5 md:mb-2.5 md:px-3.5 md:py-3;
+  }
+  .ent.on {
+    @apply bg-dusty-blue/50;
+  }
+  .ent small {
+    @apply mb-1 block text-slate-600;
+  }
+
+  /* ===== تقویم ===== */
+  .day {
+    @apply relative mx-auto flex h-9 w-9 items-center justify-center rounded-xl text-xs transition hover:bg-white/50 md:h-11 md:w-11 md:text-sm;
+  }
+  .day.today {
+    @apply bg-cobalt font-bold text-white shadow-md hover:bg-cobalt;
+  }
+  .day.sel {
+    @apply bg-dusty-blue/45 font-semibold;
+  }
+  .day b {
+    @apply absolute bottom-1 h-1 w-1 rounded-full bg-blue md:bottom-1.5;
+  }
+  .day.today b {
+    @apply bg-white;
+  }
+  .nv button {
+    @apply rounded-lg px-3 py-1 text-base text-cobalt hover:bg-white/60;
+  }
 }

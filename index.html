@@ -2,781 +2,272 @@
 <html lang="fa-IR" dir="rtl">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>bloomy</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>همراه — bloomy</title>
     <link rel="stylesheet" href="./src/style.css" />
   </head>
-  <body>
-    <div class="max-w-400 mx-auto flex gap-6 p-4 md:p-6 pb-28 md:pb-6">
-      <!-- ===== ASIDE (دسکتاپ) / DOCK (موبایل) ===== -->
+  <body class="group">
+    <!-- آیکون‌ها (sprite) -->
+    <svg class="absolute size-0" aria-hidden="true">
+      <symbol id="i-home" viewBox="0 0 24 24"><path d="m3 11 9-8 9 8M5 10v10h14V10M10 20v-6h4v6" /></symbol>
+      <symbol id="i-cal" viewBox="0 0 24 24"><path d="M3 7a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v11a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3ZM8 2v4M16 2v4M3 10h18" /></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6" /></symbol>
+      <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9Z" /></symbol>
+      <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 7v14M12 7C9 4 5 4 3 5v14c3-1 6-1 9 2M12 7c3-3 7-3 9-2v14c-3-1-6-1-9 2" /></symbol>
+      <symbol id="i-target" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10ZM12 12h.01" /></symbol>
+      <symbol id="i-pen" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z" /></symbol>
+      <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6" /></symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></symbol>
+      <symbol id="i-user" viewBox="0 0 24 24"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4 21c0-4 4-6 8-6s8 2 8 6" /></symbol>
+      <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M19 12H5m7 7-7-7 7-7" /></symbol>
+      <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" /></symbol>
+      <symbol id="i-up" viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8M15 7h6v6" /></symbol>
+    </svg>
+
+    <!-- قالب‌های ردیف‌ها (JS فقط پرشان می‌کند) -->
+    <template id="tpl-task">
+      <div class="row">
+        <button class="chk" data-act="tog" aria-label="تغییر وضعیت"><svg><use href="#i-check" /></svg></button>
+        <div class="min-w-0 flex-1">
+          <p class="tt text-[11px] leading-6 md:text-xs"></p>
+          <small class="meta text-[9px] text-slate-500 md:text-[10px]"></small>
+        </div>
+        <span class="tag"></span>
+        <button class="ic" data-act="edit" aria-label="ویرایش"><svg><use href="#i-pen" /></svg></button>
+      </div>
+    </template>
+    <template id="tpl-habit">
+      <div class="hrow">
+        <span class="ico"><svg><use href="#i-star" /></svg></span>
+        <p class="tt min-w-0 flex-1 truncate text-[11px] md:text-sm"></p>
+        <button class="ic" data-act="hdel" aria-label="حذف عادت"><svg><use href="#i-trash" /></svg></button>
+        <button class="cir" data-act="htog" aria-label="انجام شد"><svg><use href="#i-check" /></svg></button>
+      </div>
+    </template>
+    <template id="tpl-goal">
+      <div class="goal">
+        <button class="chk big" data-act="gtog" aria-label="تغییر وضعیت"><svg><use href="#i-check" /></svg></button>
+        <div class="min-w-0 flex-1">
+          <p class="tt text-[11px] md:text-xs"></p>
+          <small class="meta text-[9px] text-slate-500 md:text-[10px]"></small>
+        </div>
+        <button class="ic" data-act="gdel" aria-label="حذف هدف"><svg><use href="#i-trash" /></svg></button>
+      </div>
+    </template>
+    <template id="tpl-entry">
+      <div class="ent">
+        <button class="min-w-0 flex-1 text-start text-[11px] md:text-xs" data-act="jpick">
+          <small class="meta text-[9px] md:text-[10px]"></small><span class="tt"></span>
+        </button>
+        <button class="ic" data-act="jdel" aria-label="حذف"><svg><use href="#i-trash" /></svg></button>
+      </div>
+    </template>
+
+    <div class="mx-auto flex max-w-400 gap-6 p-3 pb-24 md:p-6 md:pb-6">
+      <!-- ===== ASIDE (دسکتاپ و تبلت) / DOCK (موبایل) ===== -->
       <aside
-        class="fixed bottom-3 inset-x-3 z-40 md:sticky md:top-6 md:bottom-auto md:inset-x-auto md:z-30 md:w-64 md:shrink-0 md:self-start md:h-[calc(100vh-3rem)]"
+        class="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 md:sticky md:top-6 md:bottom-auto md:inset-x-auto md:z-30 md:h-[calc(100vh-3rem)] md:w-52 md:shrink-0 md:self-start lg:w-64"
       >
-        <div class="main-blur flex h-full flex-col p-2 md:p-5">
-          <!-- برند (فقط دسکتاپ) -->
-          <!-- منو -->
-          <nav
-            class="flex w-full items-stretch justify-around gap-1 md:flex-col md:justify-start md:gap-2"
-          >
-            <a href="#/overview" data-nav="overview" class="nav-item">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 9-8 9 8" /><path d="M5 10v10h14V10" /><path d="M10 20v-6h4v6" /></svg>
-              <span>نمای کلی</span>
-            </a>
-            <a href="#/calendar" data-nav="calendar" class="nav-item">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="3" /><path d="M8 2v4M16 2v4M3 10h18" /></svg>
-              <span>تقویم من</span>
-            </a>
-            <a href="#/tasks" data-nav="tasks" class="nav-item">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6" /></svg>
-              <span>کارهای من</span>
-              <b id="navTaskCount" class="nav-badge hidden md:inline">0</b>
-            </a>
-            <a href="#/habits" data-nav="habits" class="nav-item">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9Z" /></svg>
-              <span>عادت‌ها</span>
-            </a>
-            <a href="#/journal" data-nav="journal" class="nav-item">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7v14M12 7C9 4 5 4 3 5v14c3-1 6-1 9 2M12 7c3-3 7-3 9-2v14c-3-1-6-1-9 2" /></svg>
-              <span>روزنوشت</span>
-            </a>
-            <a href="#/goals" data-nav="goals" class="nav-item">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="5" /><circle cx="12" cy="12" r="1" /></svg>
-              <span>اهداف</span>
-            </a>
-          </nav>     
+        <div class="main-blur flex h-full flex-col p-1.5 md:p-5">
+          <nav class="flex w-full items-stretch justify-around gap-0.5 md:flex-col md:justify-start md:gap-1.5">
+            <a href="#/overview" data-nav="overview" class="nav-item"><svg><use href="#i-home" /></svg><span>نمای کلی</span></a>
+            <a href="#/calendar" data-nav="calendar" class="nav-item"><svg><use href="#i-cal" /></svg><span>تقویم من</span></a>
+            <a href="#/tasks" data-nav="tasks" class="nav-item"><svg><use href="#i-check" /></svg><span>کارهای من</span><b id="navCount" class="nav-badge">0</b></a>
+            <a href="#/habits" data-nav="habits" class="nav-item"><svg><use href="#i-star" /></svg><span>عادت‌ها</span></a>
+            <a href="#/journal" data-nav="journal" class="nav-item"><svg><use href="#i-book" /></svg><span>روزنوشت</span></a>
+            <a href="#/goals" data-nav="goals" class="nav-item"><svg><use href="#i-target" /></svg><span>هدف‌ها</span></a>
+          </nav>
         </div>
       </aside>
 
       <!-- ===== محتوای اصلی ===== -->
-      <div class="flex-1 min-w-0">
-        <header class="sticky top-0 z-40">
-          <section
-            class="max-w-7xl mx-auto p-4 flex justify-between items-center bg-white/20 backdrop-blur-2xl border border-white/30 rounded-2xl shadow-lg"
-          >
-            <!-- date -->
-            <div class="main-blur w-30 space-y-1.5 md:w-35 lg:w-40 p-3">
-              <p class="font-Estedad-Bold text-cobalt" id="dayName"></p>
-              <h1 class="text-deep-navy" id="todayDate"></h1>
+      <main class="flex min-w-0 flex-1 flex-col gap-4 md:gap-6">
+        <!-- data-pages: این بخش در کدام صفحه‌ها دیده شود -->
+        <header class="main-blur sticky top-2 z-30 p-3 md:top-6 md:p-4" data-pages="overview">
+          <div class="flex items-center justify-between gap-3">
+            <div class="min-w-0 space-y-1">
+              <p id="dayName" class="truncate text-xs font-Estedad-Bold text-cobalt md:text-sm"></p>
+              <h1 id="todayDate" class="truncate text-[13px] text-deep-navy md:text-base"></h1>
             </div>
-
-            <!-- user -->
-            <div
-              class="main-blur flex items-center justify-end w-fit space-y-1.5 p-3"
-            >
-              <div class="flex gap-3">
-                <span
-                  id="userGreeting"
-                  class="text-xl font-medium text-end text-deep-navy"
-                ></span>
-                <button id="userBtn" class="cursor-pointer">
-                  <svg width="30" height="30" viewBox="0 0 24 24" fill="none">
-                    <path
-                      d="M16.19 2H7.81C4.17 2 2 4.17 2 7.81V16.19C2 19 3.29 20.93 5.56 21.66C6.22 21.89 6.98 22 7.81 22H16.19C17.02 22 17.78 21.89 18.44 21.66C20.71 20.93 22 19 22 16.19V7.81C22 4.17 19.83 2 16.19 2ZM20.5 16.19C20.5 18.33 19.66 19.68 17.97 20.24C17 18.33 14.7 16.97 12 16.97C9.3 16.97 7.01 18.32 6.03 20.24H6.02C4.35 19.7 3.5 18.34 3.5 16.2V7.81C3.5 4.99 4.99 3.5 7.81 3.5H16.19C19.01 3.5 20.5 4.99 20.5 7.81V16.19Z"
-                      fill="#1d4e89"
-                    />
-                    <path
-                      d="M12 8C10.02 8 8.42004 9.6 8.42004 11.58C8.42004 13.56 10.02 15.17 12 15.17C13.98 15.17 15.58 13.56 15.58 11.58C15.58 9.6 13.98 8 12 8Z"
-                      fill="#1d4e89"
-                    />
-                  </svg>
-                </button>
-              </div>
-            </div>
-          </section>
-        </header>
-
-        <!-- مودال نام -->
-        <div
-          id="nameModal"
-          class="hidden fixed inset-0 z-50 items-center justify-center bg-black/20 p-4"
-        >
-          <div
-            class="w-full max-w-sm rounded-2xl bg-white/30 backdrop-blur-xl border border-white/20 shadow-xl p-6"
-          >
-            <h2 class="text-xl font-semibold text-frost">خوش آمدید</h2>
-            <p class="mt-2 text-sm text-cobalt">قراره چی صدات کنم؟</p>
-
-            <input
-              type="text"
-              id="userNameInput"
-              placeholder="...Enter your name"
-              class="w-full mt-4 text-left px-4 py-3 rounded-xl border border-gray-300 outline-none focus:ring-2 focus:ring-dusty-blue"
-            />
-
-            <button
-              id="saveNameBtn"
-              class="w-full mt-4 rounded-xl bg-cobalt hover:bg-deep-navy text-white py-3 transition cursor-pointer"
-            >
-              Save
+            <button id="userBtn" class="flex min-w-0 items-center gap-2 text-sm font-medium text-deep-navy md:gap-3 md:text-xl">
+              <span id="greet" class="truncate"></span><svg class="size-6 text-cobalt md:size-7.5"><use href="#i-user" /></svg>
             </button>
           </div>
-        </div>
+        </header>
 
-        <!-- مودال کار جدید / ویرایش کار -->
-        <div
-          id="taskModal"
-          class="hidden fixed inset-0 z-50 items-center justify-center bg-black/20 backdrop-blur-sm p-4"
-        >
-          <form
-            id="taskForm"
-            class="w-full max-w-md rounded-3xl border border-white/60 bg-frost/95 p-6 shadow-2xl"
-          >
-            <div class="flex items-center justify-between">
-              <h2
-                id="taskModalTitle"
-                class="text-base font-semibold text-deep-navy"
-              >
-                یک کار تازه
-              </h2>
-              <button
-                type="button"
-                data-close="taskModal"
-                aria-label="بستن"
-                class="cursor-pointer text-deep-navy hover:text-red-600"
-              >
-                <svg
-                  class="h-5 w-5"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.8"
-                  stroke-linecap="round"
-                >
-                  <path d="M6 6l12 12M18 6 6 18" />
-                </svg>
-              </button>
-            </div>
-
-            <label for="taskTitle" class="mt-6 block text-xs text-deep-navy"
-              >عنوان</label
-            >
-            <input
-              id="taskTitle"
-              type="text"
-              maxlength="80"
-              placeholder="چه چیزی در ذهنته؟"
-              class="mt-2 w-full rounded-xl border border-dusty-blue bg-white/60 px-4 py-3 text-sm outline-none placeholder:text-slate-400 focus:ring-2 focus:ring-dusty-blue"
-            />
-
-            <div class="mt-4 grid grid-cols-2 gap-3">
-              <div>
-                <label for="taskCategory" class="block text-xs text-deep-navy"
-                  >دسته‌بندی</label
-                >
-                <div class="relative mt-2">
-                  <select
-                    id="taskCategory"
-                    class="w-full appearance-none rounded-xl border border-dusty-blue bg-white/60 py-3 pr-4 pl-9 text-sm text-deep-navy outline-none focus:ring-2 focus:ring-dusty-blue"
-                  >
-                    <option value="شخصی">شخصی</option>
-                    <option value="رشد فردی">رشد فردی</option>
-                    <option value="کار و حرفه">کار و حرفه</option>
-                    <option value="سلامتی">سلامتی</option>
-                    <option value="حال خوب">حال خوب</option>
-                  </select>
-                  <svg
-                    class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-deep-navy"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                  >
-                    <path d="m6 9 6 6 6-6" />
-                  </svg>
-                </div>
-              </div>
-
-              <div>
-                <label for="taskPriority" class="block text-xs text-deep-navy"
-                  >اولویت</label
-                >
-                <div class="relative mt-2">
-                  <select
-                    id="taskPriority"
-                    class="w-full appearance-none rounded-xl border border-dusty-blue bg-white/60 py-3 pr-4 pl-9 text-sm text-deep-navy outline-none focus:ring-2 focus:ring-dusty-blue"
-                  >
-                    <option value="high">بالا</option>
-                    <option value="medium" selected>متوسط</option>
-                    <option value="low">کم</option>
-                  </select>
-                  <svg
-                    class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-deep-navy"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                  >
-                    <path d="m6 9 6 6 6-6" />
-                  </svg>
-                </div>
-              </div>
-            </div>
-
-            <label for="taskDate" class="mt-4 block text-xs text-deep-navy"
-              >تاریخ جلالی</label
-            >
-            <div class="relative mt-2">
-              <select
-                id="taskDate"
-                class="w-full appearance-none rounded-xl border border-dusty-blue bg-white/60 py-3 pr-4 pl-9 text-sm text-deep-navy outline-none focus:ring-2 focus:ring-dusty-blue"
-              ></select>
-              <svg
-                class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-deep-navy"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              >
-                <path d="m6 9 6 6 6-6" />
-              </svg>
-            </div>
-
-            <div class="mt-6 flex items-center gap-4">
-              <button
-                type="submit"
-                class="flex-1 cursor-pointer rounded-xl bg-cobalt py-3 text-sm font-medium text-white transition hover:bg-deep-navy"
-              >
-                ذخیره کار
-              </button>
-              <button
-                id="taskDelete"
-                type="button"
-                class="hidden cursor-pointer text-sm text-red-600 hover:underline"
-              >
-                حذف
-              </button>
-              <button
-                type="button"
-                data-close="taskModal"
-                class="cursor-pointer text-sm text-deep-navy"
-              >
-                انصراف
-              </button>
-            </div>
-          </form>
-        </div>
-
-        <!-- مودال عادت جدید -->
-        <div
-          id="habitModal"
-          class="hidden fixed inset-0 z-50 items-center justify-center bg-black/20 backdrop-blur-sm p-4"
-        >
-          <form
-            id="habitForm"
-            class="w-full max-w-md rounded-3xl border border-white/60 bg-frost/95 p-6 shadow-2xl"
-          >
-            <div class="flex items-center justify-between">
-              <h2 class="text-base font-semibold text-deep-navy">
-                یک عادت تازه
-              </h2>
-              <button
-                type="button"
-                data-close="habitModal"
-                aria-label="بستن"
-                class="cursor-pointer text-deep-navy hover:text-red-600"
-              >
-                <svg
-                  class="h-5 w-5"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.8"
-                  stroke-linecap="round"
-                >
-                  <path d="M6 6l12 12M18 6 6 18" />
-                </svg>
-              </button>
-            </div>
-
-            <label for="habitTitle" class="mt-6 block text-xs text-deep-navy"
-              >عنوان</label
-            >
-            <input
-              id="habitTitle"
-              type="text"
-              maxlength="50"
-              placeholder="مثلاً ۱۰ دقیقه مدیتیشن"
-              class="mt-2 w-full rounded-xl border border-dusty-blue bg-white/60 px-4 py-3 text-sm outline-none placeholder:text-slate-400 focus:ring-2 focus:ring-dusty-blue"
-            />
-
-            <div class="mt-6 flex items-center gap-4">
-              <button
-                type="submit"
-                class="flex-1 cursor-pointer rounded-xl bg-cobalt py-3 text-sm font-medium text-white transition hover:bg-deep-navy"
-              >
-                ذخیره عادت
-              </button>
-              <button
-                type="button"
-                data-close="habitModal"
-                class="cursor-pointer text-sm text-deep-navy"
-              >
-                انصراف
-              </button>
-            </div>
-          </form>
-        </div>
-
-        <!-- کارت‌های آمار -->
-        <section data-overview-only>
-          <div
-            class="grid mx-auto mt-10 grid-cols-2 md:grid-cols-3 gap-4 max-w-7xl"
-          >
-            <div class="main-blur p-3 flex gap-2 flex-col">
-              <div class="flex items-center gap-1">
-                <svg
-                  width="24"
-                  height="24"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  xmlns="http://www.w3.org/2000/svg"
-                >
-                  <path
-                    d="M9.02 2.83998L3.63 7.03998C2.73 7.73998 2 9.22998 2 10.36V17.77C2 20.09 3.89 21.99 6.21 21.99H17.79C20.11 21.99 22 20.09 22 17.78V10.5C22 9.28998 21.19 7.73998 20.2 7.04998L14.02 2.71998C12.62 1.73998 10.37 1.78998 9.02 2.83998Z"
-                    stroke-width="1.5"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    stroke="#1f7fc9"
-                  />
-                  <path
-                    d="M16.5 11.5L12.3 15.7L10.7 13.3L7.5 16.5"
-                    stroke-width="1.5"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    stroke="#1f7fc9"
-                  />
-                  <path
-                    d="M14.5 11.5H16.5V13.5"
-                    stroke-width="1.5"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    stroke="#1f7fc9"
-                  />
-                </svg>
-
-                <h5 class="text-blue text-sm font-Estedad-SemiBold">
-                  پیشرفت امروز
-                </h5>
-              </div>
-              <div
-                id="statProgress"
-                class="flex w-full justify-center items-center md:text-2xl text-xl text-deep-navy"
-              ></div>
-            </div>
-            <div class="main-blur p-3 flex gap-2 flex-col">
-              <div class="flex items-center gap-1">
-                <svg
-                  width="27"
-                  height="27"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  xmlns="http://www.w3.org/2000/svg"
-                >
-                  <path
-                    d="M7.48047 18.35L10.5805 20.75C10.9805 21.15 11.8805 21.35 12.4805 21.35H16.2805C17.4805 21.35 18.7805 20.45 19.0805 19.25L21.4805 11.95C21.9805 10.55 21.0805 9.35003 19.5805 9.35003H15.5805C14.9805 9.35003 14.4805 8.85003 14.5805 8.15003L15.0805 4.95003C15.2805 4.05003 14.6805 3.05003 13.7805 2.75003C12.9805 2.45003 11.9805 2.85003 11.5805 3.45003L7.48047 9.55003"
-                    stroke-width="1.5"
-                    stroke-miterlimit="10"
-                    stroke="#1f7fc9"
-                  />
-                  <path
-                    d="M2.37988 18.35V8.55002C2.37988 7.15002 2.97988 6.65002 4.37988 6.65002H5.37988C6.77988 6.65002 7.37988 7.15002 7.37988 8.55002V18.35C7.37988 19.75 6.77988 20.25 5.37988 20.25H4.37988C2.97988 20.25 2.37988 19.75 2.37988 18.35Z"
-                    stroke-width="1.5"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    stroke="#1f7fc9"
-                  />
-                </svg>
-
-                <h5 class="text-blue text-sm font-Estedad-SemiBold">
-                  کار های انجام شده
-                </h5>
-              </div>
-              <div
-                id="statTasks"
-                class="flex w-full justify-center items-center md:text-2xl text-xl text-deep-navy"
-              ></div>
-            </div>
-            <div class="main-blur p-3 flex gap-2 flex-col">
-              <div class="flex items-center gap-1">
-                <svg
-                  width="30"
-                  height="30"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  xmlns="http://www.w3.org/2000/svg"
-                >
-                  <path
-                    d="M15.3904 5.20997L16.8004 8.02997C16.9904 8.41997 17.5004 8.78997 17.9304 8.86997L20.4804 9.28997C22.1104 9.55997 22.4904 10.74 21.3204 11.92L19.3304 13.91C19.0004 14.24 18.8104 14.89 18.9204 15.36L19.4904 17.82C19.9404 19.76 18.9004 20.52 17.1904 19.5L14.8004 18.08C14.3704 17.82 13.6504 17.82 13.2204 18.08L10.8304 19.5C9.12043 20.51 8.08043 19.76 8.53043 17.82L9.10043 15.36C9.19043 14.88 9.00043 14.23 8.67043 13.9L6.68043 11.91C5.51043 10.74 5.89043 9.55997 7.52043 9.27997L10.0704 8.85997C10.5004 8.78997 11.0104 8.40997 11.2004 8.01997L12.6104 5.19997C13.3804 3.67997 14.6204 3.67997 15.3904 5.20997Z"
-                    fill="#1f7fc9"
-                  />
-                  <path
-                    d="M8 5.75H2C1.59 5.75 1.25 5.41 1.25 5C1.25 4.59 1.59 4.25 2 4.25H8C8.41 4.25 8.75 4.59 8.75 5C8.75 5.41 8.41 5.75 8 5.75Z"
-                    fill="#1f7fc9"
-                  />
-                  <path
-                    d="M5 19.75H2C1.59 19.75 1.25 19.41 1.25 19C1.25 18.59 1.59 18.25 2 18.25H5C5.41 18.25 5.75 18.59 5.75 19C5.75 19.41 5.41 19.75 5 19.75Z"
-                    fill="#1f7fc9"
-                  />
-                  <path
-                    d="M3 12.75H2C1.59 12.75 1.25 12.41 1.25 12C1.25 11.59 1.59 11.25 2 11.25H3C3.41 11.25 3.75 11.59 3.75 12C3.75 12.41 3.41 12.75 3 12.75Z"
-                    fill="#1f7fc9"
-                  />
-                </svg>
-
-                <h5 class="text-blue text-sm font-Estedad-SemiBold">
-                  عادت های امروز
-                </h5>
-              </div>
-              <div
-                id="statHabits"
-                class="flex w-full justify-center items-center md:text-2xl text-xl text-deep-navy"
-              ></div>
-            </div>
+        <div class="grid grid-cols-3 gap-2 md:gap-4" data-pages="overview">
+          <div class="main-blur flex flex-col gap-1.5 p-2.5 md:gap-2 md:p-3">
+            <h5 class="flex items-center gap-1 text-[10px] leading-4 font-Estedad-SemiBold text-blue md:text-sm"><svg class="size-4 md:size-5"><use href="#i-up" /></svg>پیشرفت امروز</h5>
+            <p id="stProg" class="text-center text-base text-deep-navy md:text-2xl"></p>
           </div>
-        </section>
+          <div class="main-blur flex flex-col gap-1.5 p-2.5 md:gap-2 md:p-3">
+            <h5 class="flex items-center gap-1 text-[10px] leading-4 font-Estedad-SemiBold text-blue md:text-sm"><svg class="size-4 md:size-5"><use href="#i-check" /></svg>کارهای انجام‌شده</h5>
+            <p id="stTasks" class="text-center text-base text-deep-navy md:text-2xl"></p>
+          </div>
+          <div class="main-blur flex flex-col gap-1.5 p-2.5 md:gap-2 md:p-3">
+            <h5 class="flex items-center gap-1 text-[10px] leading-4 font-Estedad-SemiBold text-blue md:text-sm"><svg class="size-4 md:size-5"><use href="#i-star" /></svg>عادت‌های امروز</h5>
+            <p id="stHabits" class="text-center text-base text-deep-navy md:text-2xl"></p>
+          </div>
+        </div>
 
-        <section
-          data-cols
-          class="max-w-7xl p-5 mx-auto mt-10 flex flex-col gap-6 md:flex-row"
-        >
-          <!-- right -->
-          <div data-col class="md:w-6/10">
-            <div data-widget="tasks" class="main-blur w-full mx-auto p-4">
-              <div class="w-full flex justify-between">
-                <span class="flex items-center gap-2">
-                  <span
-                    ><svg
-                      width="24"
-                      height="24"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      xmlns="http://www.w3.org/2000/svg"
-                    >
-                      <path
-                        d="M7.48047 18.35L10.5805 20.75C10.9805 21.15 11.8805 21.35 12.4805 21.35H16.2805C17.4805 21.35 18.7805 20.45 19.0805 19.25L21.4805 11.95C21.9805 10.55 21.0805 9.35003 19.5805 9.35003H15.5805C14.9805 9.35003 14.4805 8.85003 14.5805 8.15003L15.0805 4.95003C15.2805 4.05003 14.6805 3.05003 13.7805 2.75003C12.9805 2.45003 11.9805 2.85003 11.5805 3.45003L7.48047 9.55003"
-                        stroke-width="1.5"
-                        stroke-miterlimit="10"
-                        stroke="#1f7fc9"
-                      />
-                      <path
-                        d="M2.37988 18.35V8.55002C2.37988 7.15002 2.97988 6.65002 4.37988 6.65002H5.37988C6.77988 6.65002 7.37988 7.15002 7.37988 8.55002V18.35C7.37988 19.75 6.77988 20.25 5.37988 20.25H4.37988C2.97988 20.25 2.37988 19.75 2.37988 18.35Z"
-                        stroke-width="1.5"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        stroke="#1f7fc9"
-                      />
-                    </svg>
-                  </span>
-                  <p class="text-blue font-semibold">کارهای امروز</p>
-                </span>
-                <span id="addTaskBtn" class="flex gap-1.5 cursor-pointer">
-                  <p class="text-blue">کار جدید</p>
-                  <svg
-                    width="24"
-                    height="24"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    xmlns="http://www.w3.org/2000/svg"
-                  >
-                    <path
-                      d="M16 12.75H8C7.59 12.75 7.25 12.41 7.25 12C7.25 11.59 7.59 11.25 8 11.25H16C16.41 11.25 16.75 11.59 16.75 12C16.75 12.41 16.41 12.75 16 12.75Z"
-                      fill="#1f7fc9"
-                    />
-                    <path
-                      d="M12 16.75C11.59 16.75 11.25 16.41 11.25 16V8C11.25 7.59 11.59 7.25 12 7.25C12.41 7.25 12.75 7.59 12.75 8V16C12.75 16.41 12.41 16.75 12 16.75Z"
-                      fill="#1f7fc9"
-                    />
-                    <path
-                      d="M15 22.75H9C3.57 22.75 1.25 20.43 1.25 15V9C1.25 3.57 3.57 1.25 9 1.25H15C20.43 1.25 22.75 3.57 22.75 9V15C22.75 20.43 20.43 22.75 15 22.75ZM9 2.75C4.39 2.75 2.75 4.39 2.75 9V15C2.75 19.61 4.39 21.25 9 21.25H15C19.61 21.25 21.25 19.61 21.25 15V9C21.25 4.39 19.61 2.75 15 2.75H9Z"
-                      fill="#1f7fc9"
-                    />
-                  </svg>
-                </span>
+        <div class="flex flex-col gap-4 md:gap-6 lg:flex-row lg:items-start">
+          <!-- ستون راست -->
+          <div id="c1" class="col-main">
+            <!-- کارها: نمای کلی / کارهای من / تقویم (کارهای روز انتخاب‌شده) -->
+            <section class="main-blur p-3.5 md:p-5" data-pages="overview tasks calendar">
+              <div class="hd">
+                <span><svg><use href="#i-check" /></svg><span id="tTitle"></span></span>
+                <button class="btn" data-act="add" data-pages="overview tasks">کار جدید <svg><use href="#i-plus" /></svg></button>
               </div>
-
-              <!-- Tabs -->
-              <div
-                class="flex mt-7 items-center gap-5 border-b border-slate-300 pb-3 text-xs"
-              >
-                <button
-                  data-tab="all"
-                  class="border-b-2 border-cobalt pb-2 hover:text-deep-navy text-cobalt"
-                >
-                  همه
-                  <span
-                    id="allCount"
-                    class="mr-1 rounded bg-blue-100 px-1.5 py-0.5"
-                    >0</span
-                  >
-                </button>
-
-                <button
-                  data-tab="doing"
-                  class="pb-2 text-cobalt hover:text-deep-navy"
-                >
-                  در حال انجام
-                </button>
-
-                <button
-                  data-tab="done"
-                  class="pb-2 text-cobalt hover:text-deep-navy"
-                >
-                  انجام‌شده
-                </button>
+              <div class="mb-2 flex flex-wrap gap-1.5 md:mb-3 md:gap-2" data-pages="overview tasks">
+                <button class="chip" data-tab="all">همه</button>
+                <button class="chip" data-tab="doing">در حال انجام</button>
+                <button class="chip" data-tab="done">انجام‌شده</button>
+                <button class="chip" data-tab="high" data-pages="tasks">اولویت بالا</button>
+                <input id="qInput" data-pages="tasks" placeholder="جست‌وجو در کارها..." class="field w-full flex-1 py-2 md:min-w-40" />
               </div>
-
-              <!-- لیست کارها (با JavaScript پر می‌شود) -->
-              <div id="taskList" class="divide-y divide-slate-300"></div>
-
-              <button
-                onclick="location.hash = '#/tasks'"
-                class="mx-auto mt-10 flex items-center gap-2 text-xs text-blue-700 hover:text-blue-900 cursor-pointer"
-              >
-                مشاهده همه کارها
-                <svg
-                  class="w-4 h-4"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.7"
-                >
-                  <path d="M19 12H5" />
-                  <path d="m12 19-7-7 7-7" />
-                </svg>
-              </button>
-            </div>
+              <div id="tl"></div>
+              <a href="#/tasks" data-pages="overview" class="lnk mx-auto mt-6 w-fit text-blue-700 md:mt-8">مشاهده همه کارها <svg><use href="#i-arrow" /></svg></a>
+              <button class="btn-soft" data-act="addDay" data-pages="calendar">افزودن کار برای این روز <svg><use href="#i-plus" /></svg></button>
+            </section>
 
             <!-- عادت‌ها -->
-            <section
-              data-widget="habits"
-              class="w-full rounded-2xl border border-white/60 p-4 mt-9"
-            >
-              <div class="flex items-center justify-between gap-3 mb-4">
-                <div class="flex items-center gap-2 min-w-0">
-                  <svg
-                    width="24"
-                    height="24"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    xmlns="http://www.w3.org/2000/svg"
-                  >
-                    <path
-                      d="M15.3904 5.20997L16.8004 8.02997C16.9904 8.41997 17.5004 8.78997 17.9304 8.86997L20.4804 9.28997C22.1104 9.55997 22.4904 10.74 21.3204 11.92L19.3304 13.91C19.0004 14.24 18.8104 14.89 18.9204 15.36L19.4904 17.82C19.9404 19.76 18.9004 20.52 17.1904 19.5L14.8004 18.08C14.3704 17.82 13.6504 17.82 13.2204 18.08L10.8304 19.5C9.12043 20.51 8.08043 19.76 8.53043 17.82L9.10043 15.36C9.19043 14.88 9.00043 14.23 8.67043 13.9L6.68043 11.91C5.51043 10.74 5.89043 9.55997 7.52043 9.27997L10.0704 8.85997C10.5004 8.78997 11.0104 8.40997 11.2004 8.01997L12.6104 5.19997C13.3804 3.67997 14.6204 3.67997 15.3904 5.20997Z"
-                      fill="#1f7fc9"
-                    />
-                    <path
-                      d="M8 5.75H2C1.59 5.75 1.25 5.41 1.25 5C1.25 4.59 1.59 4.25 2 4.25H8C8.41 4.25 8.75 4.59 8.75 5C8.75 5.41 8.41 5.75 8 5.75Z"
-                      fill="#1f7fc9"
-                    />
-                    <path
-                      d="M5 19.75H2C1.59 19.75 1.25 19.41 1.25 19C1.25 18.59 1.59 18.25 2 18.25H5C5.41 18.25 5.75 18.59 5.75 19C5.75 19.41 5.41 19.75 5 19.75Z"
-                      fill="#1f7fc9"
-                    />
-                    <path
-                      d="M3 12.75H2C1.59 12.75 1.25 12.41 1.25 12C1.25 11.59 1.59 11.25 2 11.25H3C3.41 11.25 3.75 11.59 3.75 12C3.75 12.41 3.41 12.75 3 12.75Z"
-                      fill="#1f7fc9"
-                    />
-                  </svg>
-
-                  <h2 class="text-xs sm:text-sm font-semibold text-blue">
-                    عادت‌های کوچک، تغییرهای بزرگ
-                  </h2>
-                </div>
-
-                <button
-                  id="addHabitBtn"
-                  class="shrink-0 flex items-center gap-2 sm:text-xs text-blue hover:text-blue-800 cursor-pointer"
-                >
-                  <p>عادت جدید</p>
-                  <svg
-                    width="24"
-                    height="24"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    xmlns="http://www.w3.org/2000/svg"
-                  >
-                    <path
-                      d="M16 12.75H8C7.59 12.75 7.25 12.41 7.25 12C7.25 11.59 7.59 11.25 8 11.25H16C16.41 11.25 16.75 11.59 16.75 12C16.75 12.41 16.41 12.75 16 12.75Z"
-                      fill="#1f7fc9"
-                    />
-                    <path
-                      d="M12 16.75C11.59 16.75 11.25 16.41 11.25 16V8C11.25 7.59 11.59 7.25 12 7.25C12.41 7.25 12.75 7.59 12.75 8V16C12.75 16.41 12.41 16.75 12 16.75Z"
-                      fill="#1f7fc9"
-                    />
-                    <path
-                      d="M15 22.75H9C3.57 22.75 1.25 20.43 1.25 15V9C1.25 3.57 3.57 1.25 9 1.25H15C20.43 1.25 22.75 3.57 22.75 9V15C22.75 20.43 20.43 22.75 15 22.75ZM9 2.75C4.39 2.75 2.75 4.39 2.75 9V15C2.75 19.61 4.39 21.25 9 21.25H15C19.61 21.25 21.25 19.61 21.25 15V9C21.25 4.39 19.61 2.75 15 2.75H9Z"
-                      fill="#1f7fc9"
-                    />
-                  </svg>
-                </button>
+            <section class="main-blur p-3.5 md:p-5" data-pages="overview habits">
+              <div class="hd">
+                <span><svg><use href="#i-star" /></svg>عادت‌های کوچک، تغییرهای بزرگ</span>
+                <button class="lnk shrink-0" data-act="hadd">عادت جدید <svg><use href="#i-plus" /></svg></button>
               </div>
+              <div id="hl"></div>
+              <div class="mt-4 overflow-x-auto pb-1 md:mt-6" data-pages="habits"><div id="wk" class="wk"></div></div>
+              <p id="hMsg" data-pages="overview" class="mt-3 text-center text-[10px] leading-5 text-dblue md:mt-4"></p>
+            </section>
 
-              <!-- لیست عادت‌ها (با JavaScript پر می‌شود) -->
-              <div id="habitList" class="space-y-2"></div>
+            <!-- روزنوشت: ادیتور -->
+            <section class="main-blur p-3.5 md:p-5" data-pages="journal">
+              <div class="hd">
+                <span><svg><use href="#i-book" /></svg><span id="jTitle"></span></span>
+                <button class="lnk shrink-0" data-act="jnew">نوشته‌ی تازه</button>
+              </div>
+              <textarea id="jt" placeholder="اینجا بنویس..." class="area min-h-48 md:min-h-64"></textarea>
+              <div class="mt-3 flex items-center justify-between">
+                <button class="btn" data-act="jsave">ذخیره روزنوشت</button>
+                <small id="wc" class="text-[10px]"></small>
+              </div>
+            </section>
 
-              <!-- Footer -->
-              <p class="text-[10px] text-dblue text-center mt-4 leading-5">
-                هر عادت کوچک، قدمی به سوی زندگی بهتر
-              </p>
+            <!-- اهداف -->
+            <section class="main-blur p-3.5 md:p-5" data-pages="goals">
+              <div class="hd">
+                <button class="lnk" data-act="gadd">هدف جدید <svg><use href="#i-plus" /></svg></button>
+              </div>
+              <div class="mb-3 h-1.5 overflow-hidden rounded-full bg-slate-300"><i id="gbar" class="block h-full bg-cobalt transition-all duration-500"></i></div>
+              <p id="gcount" class="mb-3 text-[10px] md:text-[11px]"></p>
+              <div id="gl"></div>
             </section>
           </div>
 
-          <!-- left -->
-          <div data-col class="md:w-4/10">
-            <div data-widget="calendar" class="main-blur w-full p-5">
-              <!-- هدر -->
-              <div class="flex items-center justify-between">
-                <div
-                  class="flex items-center gap-2 text-lg font-bold text-dblue"
-                >
-                  <svg
-                    class="h-6 w-6 text-blue"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="1.6"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                  >
-                    <rect x="3" y="4" width="18" height="17" rx="3" />
-                    <path d="M8 2v4M16 2v4M3 10h18" />
-                  </svg>
-                  <p class="text-blue">تقویم من</p>
-                </div>
-                <button
-                  id="todayBtn"
-                  class="text-xs text-blue transition hover:text-blue"
-                >
-                  امروز
-                </button>
+          <!-- ستون چپ -->
+          <div id="c2" class="col-side">
+            <!-- تقویم -->
+            <section class="main-blur p-3.5 md:p-5" data-pages="overview calendar">
+              <div class="hd">
+                <span><svg><use href="#i-cal" /></svg><span class="text-blue">تقویم من</span></span>
+                <button class="lnk" data-act="tod">امروز</button>
               </div>
-
-              <!-- ناوبری ماه -->
-              <div
-                class="mt-6 flex items-center justify-between text-sm font-semibold"
-              >
-                <button
-                  id="prev"
-                  class="rounded-lg px-3 py-1 text-dblue transition hover:bg-dblue"
-                  aria-label="ماه بعد"
-                ></button>
-                <span id="title"></span>
-                <button
-                  id="next"
-                  class="rounded-lg px-3 py-1 text-dblue transition hover:bg-dblue"
-                  aria-label="ماه قبل"
-                ></button>
+              <div class="nv mb-2 mt-2 flex items-center justify-between text-xs font-semibold md:mb-2.5 md:mt-3.5 md:text-sm">
+                <button data-act="prev" aria-label="ماه قبل">›</button>
+                <span id="calTitle"></span>
+                <button data-act="next" aria-label="ماه بعد">‹</button>
               </div>
-
-              <!-- روزهای هفته -->
-              <div
-                class="mt-4 grid grid-cols-7 text-center text-xs text-dblue"
-                id="weekdays"
-              ></div>
-
-              <!-- روزها -->
-              <div
-                class="mt-2 grid grid-cols-7 gap-y-1 text-center text-sm"
-                id="grid"
-              ></div>
-
-              <hr class="mt-4 border-white/50" />
-
-              <!-- فوتر -->
-              <div
-                class="mt-3 flex items-center justify-between text-xs text-dblue"
-              >
-                <span class="flex items-center gap-2"
-                  ><span class="h-1.5 w-1.5 rounded-full bg-blue"></span>روزهای
-                  دارای برنامه</span
-                >
-                <span id="selLabel"></span>
+              <div class="mb-1.5 grid grid-cols-7 text-center text-[10px] text-dblue md:text-xs">
+                <div>ش</div><div>ی</div><div>د</div><div>س</div><div>چ</div><div>پ</div><div>ج</div>
               </div>
-
-              <!-- برنامه‌های روز انتخاب‌شده -->
-              <ul id="events" class="mt-3 space-y-1.5 text-sm"></ul>
-              <div class="mt-3 flex gap-2">
-                <input
-                  id="eventInput"
-                  type="text"
-                  placeholder="برنامه‌ی جدید..."
-                  maxlength="60"
-                  class="min-w-0 flex-1 rounded-lg border border-white/50 bg-white/40 px-3 py-1.5 text-sm outline-none placeholder:text-blue focus:border-blue"
-                />
-                <button
-                  id="addBtn"
-                  class="rounded-lg bg-blue px-4 py-1.5 text-sm text-white transition hover:bg-dblue"
-                >
-                  افزودن
-                </button>
+              <div id="calGrid" class="grid grid-cols-7 gap-y-1 text-center"></div>
+              <div class="mt-3 flex items-center justify-between border-t border-white/50 pt-3 text-[10px] text-dblue md:mt-3.5 md:text-[11px]">
+                <span>● روزهای دارای کار</span><span id="selLabel"></span>
               </div>
-            </div>
-            <!-- یادداشت -->
-            <div data-widget="journal" class="main-blur w-full p-5 mt-9">
-              <div class="flex items-center gap-2 mb-6">
-                <svg
-                  class="w-5 h-5 shrink-0 text-blue"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.6"
-                >
-                  <path
-                    d="M12 7v14M12 7C9 4 5 4 3 5v14c3-1 6-1 9 2M12 7c3-3 7-3 9-2v14c-3-1-6-1-9 2"
-                  />
-                </svg>
+            </section>
 
-                <h2 class="text-sm sm:text-base font-semibold text-blue">
-                  چند خط برای خودت
-                </h2>
+            <!-- یادداشت سریع -->
+            <section class="main-blur p-3.5 md:p-5" data-pages="overview">
+              <div class="hd"><span><svg><use href="#i-book" /></svg>چند خط برای خودت</span></div>
+              <textarea id="jq" rows="4" placeholder="اینجا بنویس..." class="area"></textarea>
+              <div class="mt-3 flex justify-end">
+                <button class="lnk font-medium" data-act="jquick">ثبت لحظه‌های امروز <svg><use href="#i-arrow" /></svg></button>
               </div>
+            </section>
 
-              <!-- Prompt -->
-              <p class="text-xs sm:text-sm text-dblue mb-4">
-                اتفاق های جدید امروز را ثبت کن ...
-              </p>
-
-              <!-- Textarea -->
-              <textarea
-                rows="4"
-                placeholder="اینجا بنویس..."
-                class="w-full resize-y bg-transparent outline-none text-sm text-lblue placeholder:text-slate-400 leading-7"
-              ></textarea>
-
-              <!-- Footer -->
-              <div class="flex justify-start sm:justify-end mt-3">
-                <button
-                  type="button"
-                  class="flex items-center gap-2 text-xs sm:text-sm font-medium text-blue hover:text-blue-800 transition-colors duration-200"
-                >
-                  ثبت لحظه‌های امروز
-
-                  <svg
-                    class="w-4 h-4"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="1.7"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                  >
-                    <path d="M19 12H5M12 19l-7-7 7-7" />
-                  </svg>
-                </button>
-              </div>
-            </div>
+            <!-- دفتر خاطره‌ها -->
+            <section class="main-blur p-3.5 md:p-5" data-pages="journal">
+              <div class="hd"><span><svg><use href="#i-book" /></svg>دفتر خاطره‌های من</span></div>
+              <div id="el"></div>
+            </section>
           </div>
-        </section>
-      </div>
+        </div>
+      </main>
+    </div>
+
+    <!-- ===== مودال‌ها ===== -->
+    <div id="nameModal" class="modal">
+      <form id="nameForm" class="mbox">
+        <div class="flex items-center justify-between"><h3>خوش آمدی</h3>
+          <button type="button" data-close class="ic" aria-label="بستن"><svg><use href="#i-x" /></svg></button></div>
+        <label for="nameInput" class="lbl">قراره چی صدات کنم؟</label>
+        <input id="nameInput" maxlength="30" placeholder="نام تو" class="field" />
+        <button class="btn mt-5 w-full py-2.5 md:mt-6 md:py-3">ذخیره</button>
+      </form>
+    </div>
+
+    <div id="taskModal" class="modal">
+      <form id="taskForm" class="mbox">
+        <div class="flex items-center justify-between"><h3 id="taskModalTitle">یک کار تازه</h3>
+          <button type="button" data-close class="ic" aria-label="بستن"><svg><use href="#i-x" /></svg></button></div>
+        <label for="taskTitle" class="lbl">عنوان</label>
+        <input id="taskTitle" maxlength="80" placeholder="چه چیزی در ذهنته؟" class="field" />
+        <div class="grid grid-cols-2 gap-2.5 md:gap-3">
+          <div><label for="taskCategory" class="lbl">دسته‌بندی</label>
+            <select id="taskCategory" class="field"><option>شخصی</option><option>رشد فردی</option><option>کار و حرفه</option><option>سلامتی</option><option>حال خوب</option></select></div>
+          <div><label for="taskPriority" class="lbl">اولویت</label>
+            <select id="taskPriority" class="field"><option value="high">بالا</option><option value="medium" selected>متوسط</option><option value="low">کم</option></select></div>
+        </div>
+        <label for="taskDate" class="lbl">تاریخ جلالی</label>
+        <select id="taskDate" class="field"></select>
+        <div class="mt-5 flex items-center gap-3 md:mt-6 md:gap-4">
+          <button class="btn flex-1 py-2.5 md:py-3">ذخیره کار</button>
+          <button type="button" id="taskDelete" hidden class="text-xs text-red hover:underline md:text-sm">حذف</button>
+          <button type="button" data-close class="text-xs md:text-sm">انصراف</button>
+        </div>
+      </form>
+    </div>
+
+    <div id="habitModal" class="modal">
+      <form id="habitForm" class="mbox">
+        <div class="flex items-center justify-between"><h3>یک عادت تازه</h3>
+          <button type="button" data-close class="ic" aria-label="بستن"><svg><use href="#i-x" /></svg></button></div>
+        <label for="habitTitle" class="lbl">عنوان</label>
+        <input id="habitTitle" maxlength="50" placeholder="مثلاً ۱۰ دقیقه مدیتیشن" class="field" />
+        <div class="mt-5 flex items-center gap-3 md:mt-6 md:gap-4">
+          <button class="btn flex-1 py-2.5 md:py-3">ذخیره عادت</button>
+          <button type="button" data-close class="text-xs md:text-sm">انصراف</button>
+        </div>
+      </form>
+    </div>
+
+    <div id="goalModal" class="modal">
+      <form id="goalForm" class="mbox">
+        <div class="flex items-center justify-between"><h3>یک هدف تازه</h3>
+          <button type="button" data-close class="ic" aria-label="بستن"><svg><use href="#i-x" /></svg></button></div>
+        <label for="goalTitle" class="lbl">عنوان</label>
+        <input id="goalTitle" maxlength="80" placeholder="هدفت چیست؟" class="field" />
+        <label for="goalFreq" class="lbl">تکرار</label>
+        <select id="goalFreq" class="field"><option>روزانه</option><option>هفتگی</option><option>ماهانه</option></select>
+        <div class="mt-5 flex items-center gap-3 md:mt-6 md:gap-4">
+          <button class="btn flex-1 py-2.5 md:py-3">ذخیره هدف</button>
+          <button type="button" data-close class="text-xs md:text-sm">انصراف</button>
+        </div>
+      </form>
     </div>
 
     <script src="./src/main.js"></script>
-    <script src="./node_modules/flowbite/dist/flowbite.min.js"></script>
   </body>
 </html>
